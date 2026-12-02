@@ -1,4 +1,30 @@
 // Veteran Perks & Travel Navigator: retail, wireless, and services rows (spec 5.4e, 5.4f, outdoor rows of 5.4g; written 11/4/26). Shape: data/_schema.js.
+import { REBATES } from '../../car-buying/data/rebates.js';
+
+// Car brand military rebates come from /car-buying/data/rebates.js (the Car Buying Stack owns and refreshes them).
+// This maps one of its rows to the Perks row shape. Perks has no separation date, so a dollar is counted only
+// when the terms cover veterans with no window, no brand-lender string, and one national amount.
+const AUTO_ID = { stellantis: 'ret-jeep-ram-military', toyota: 'ret-toyota-military-rebate' };
+const money = n => '$' + n.toLocaleString('en-US');
+function autoRow(r) {
+  const win = r.unsettled ? 'copies of the terms disagree on veterans' : r.veteranWindowMonths ? `within ${r.veteranWindowMonths} months of separation` : 'no separation window stated';
+  const amt = r.amount == null ? 'A military offer' : money(r.amount) + (r.amountMax > r.amount ? ` to ${money(r.amountMax)}` : '');
+  const counts = r.confidence === 'verified' && r.veteransEligible && !r.veteranWindowMonths && !r.unsettled && !r.captiveFinanceRequired && !r.zipDependent && r.amount != null && r.id !== 'harley-davidson';
+  const cred = { card: /ID\.me/i.test(r.verification || '') ? 'idme' : 'dd214', unlocks: 'the military offer', note: r.verification || 'ask the dealer how they verify service' };
+  const carve = r.carveOut && !r.carveOut.confirm && r.carveOut.minRating > 0 ? [{ card: 'va-letter', unlocks: `no time limit at a ${r.carveOut.minRating}% rating`, note: r.carveOut.text }] : [];
+  return {
+    id: AUTO_ID[r.id] || `ret-${r.id}-military`, name: `${r.brand}: ${r.program}`, tier: 'retail', card: 'everyday', group: 'auto',
+    summary: `${amt} on a new ${r.brand}. Veterans: ${win}.${r.captiveFinanceRequired ? ` Only with ${r.captiveName}.` : ''}`,
+    eligibility: { statuses: ['active', 'guard-reserve', ...(r.retireesEligible === false ? [] : ['retiree']), ...(r.veteransEligible ? ['veteran-unrated', 'sc-0', 'sc-10-90', 'sc-100'] : []), ...(r.goldStar ? ['gold-star'] : [])], minRating: null, ptRequired: false, overseas: false,
+      note: `Veterans: ${win}. The Veteran Car Buying Stack checks your separation date against every brand.` },
+    credentials: [...carve, cred],
+    value: counts ? { type: 'fixed', amount: r.amount, assumption: 'newCar', cap: null, basis: `${money(r.amount)} once, counted when you tick the new-car toggle. Rebates do not add across brands, so only the largest one counts.` }
+      : { type: 'varies', amount: null, assumption: null, cap: null, basis: `${r.amountNote || 'Depends on your separation date, your region, or how you finance.'} No dollar counted here; the Veteran Car Buying Stack works it out for your date.` },
+    negative: false, howTo: r.howTo, bring: r.bring || [], blockouts: r.excludedModels || null, validFrom: r.validFrom || null, validTo: r.validTo || null, refresh: 'quarterly',
+    sourceUrls: r.sourceUrls, verifiedDate: r.verifiedDate, confidence: r.confidence, provenance: r.provenance === 'overview' ? 'overview' : null, states: r.onlyStates || null, tags: ['cross-link:/car-buying/'],
+  };
+}
+
 export const PERKS_RETAIL = [
   // ---------- retail ----------
   {
@@ -597,110 +623,8 @@ export const PERKS_RETAIL = [
     verifiedDate: '2026-11-04', confidence: 'verified', provenance: null, states: null, tags: ['active-only'],
   },
   // ---------- auto ----------
-  {
-    id: 'ret-jeep-ram-military', name: 'Jeep and Ram Military Bonus Cash', tier: 'retail', card: 'everyday', group: 'auto',
-    summary: '$500 Military Bonus Cash on select 2025 to 2027 Jeep and Ram models for active, Reserve, retired, any 100% disabled veteran, or honorable discharges within 12 months.',
-    eligibility: { statuses: ['active', 'retiree', 'guard-reserve', 'sc-100', 'veteran-unrated', 'sc-0', 'sc-10-90'], minRating: null, ptRequired: false, overseas: false, note: 'honorably discharged veterans within 12 months of discharge; any 100% disabled veteran with no window' },
-    credentials: [{ card: 'va-letter', unlocks: 'the Disabled Military Authorization Number for 100% disabled veterans, no time window', note: 'separate "Get Disabled Military Authorization Number" button; third-party verification' }, { card: 'dd214', unlocks: '$500 for honorably discharged veterans within 12 months of discharge', note: 'authorization number at the dealer' }, { card: 'dod-id', unlocks: '$500 for active, Active Reserve, retired military, retired military Reserve', note: 'authorization number at the dealer' }],
-    value: { type: 'fixed', amount: 500, assumption: 'newCar', cap: null, basis: '$500 once, counted when you tick the new-car toggle; Chrysler is included per search; the only auto maker with an explicit 100% disabled tier.' },
-    negative: false,
-    howTo: 'Get the authorization number on jeep.com or ramtrucks.com (the separate disabled-veteran button if you are rated 100%), then present it at the dealer on a select 2025 to 2027 model.',
-    bring: ['Authorization number from the program page', 'VA rating letter (100%) or DD-214 (within 12 months)'],
-    blockouts: null, validFrom: null, validTo: null, refresh: 'quarterly',
-    sourceUrls: [{ url: 'https://www.jeep.com/incentives/military-incentive.html', title: 'Jeep military incentive ($500 bonus cash)' }, { url: 'https://www.ramtrucks.com/incentives/military-incentive.html', title: 'Ram military incentive ($500 bonus cash)' }],
-    verifiedDate: '2026-11-04', confidence: 'verified', provenance: null, states: null, tags: ['cross-link:/100-pt/'],
-  },
-  {
-    id: 'ret-toyota-military-rebate', name: 'Toyota Military Rebate', tier: 'retail', card: 'everyday', group: 'auto',
-    summary: '$500 toward any new Toyota bought or leased through Toyota Financial Services for active duty, inactive reserve, retirees, and veterans within two years of discharge.',
-    eligibility: { statuses: ['active', 'retiree', 'guard-reserve', 'veteran-unrated', 'sc-0', 'sc-10-90', 'sc-100', 'gold-star'], minRating: null, ptRequired: false, overseas: false, note: 'Veterans within two years of discharge; household members of eligible members including Gold Star families; applied to the down payment; state exclusions on some offers; current offers run to 11/30/26 and some dealer offers say one year (search, reported).' },
-    credentials: [{ card: 'dd214', unlocks: 'the $500 rebate', note: 'LES, military ID, or DD-214 per search' }, { card: 'dod-id', unlocks: 'the $500 rebate', note: 'military ID at purchase' }],
-    value: { type: 'fixed', amount: 500, assumption: 'newCar', cap: null, basis: '$500 once, counted when you tick the new-car toggle; requires financing or leasing through Toyota Financial Services (reported).' },
-    negative: false,
-    howTo: 'Tell the dealer you want the Military Rebate before signing, finance or lease through Toyota Financial Services, and show proof of status; the $500 applies to the down payment.',
-    bring: ['DD-214 (within two years of discharge), military ID, or LES'],
-    blockouts: null, validFrom: null, validTo: null, refresh: 'quarterly',
-    sourceUrls: [{ url: 'https://www.toyota.com/military-rebate/', title: 'Toyota Military Rebate' }],
-    verifiedDate: '2026-11-04', confidence: 'verified', provenance: null, states: null, tags: [],
-  },
-  {
-    id: 'ret-honda-military', name: 'Honda military $500 savings (Honda Financial Services)', tier: 'retail', card: 'everyday', group: 'auto',
-    summary: '$500 savings on a new Honda for eligible military members, retirees, veterans, and their families; the fine print sits behind "Get Offer Details."',
-    eligibility: { statuses: ['active', 'retiree', 'veteran-unrated', 'sc-0', 'sc-10-90', 'sc-100'], minRating: null, ptRequired: false, overseas: false, note: 'Time window for veterans unknown; fine print behind "Get Offer Details."' },
-    credentials: [{ card: 'dd214', unlocks: 'the $500 savings', note: 'proof method not on the page' }],
-    value: { type: 'fixed', amount: 500, assumption: 'newCar', cap: null, basis: '$500 once, counted when you tick the new-car toggle; the veteran time window is not on the overview page.' },
-    negative: false,
-    howTo: 'Open "Get Offer Details" on the Honda Financial Services page for the fine print, then claim the $500 at the dealer with proof of status.',
-    bring: ['DD-214 or military ID'],
-    blockouts: null, validFrom: null, validTo: null, refresh: 'quarterly',
-    sourceUrls: [{ url: 'https://automobiles.honda.com/financial-services', title: 'Honda Financial Services (Military Appreciation $500)' }],
-    verifiedDate: '2026-11-04', confidence: 'verified', provenance: null, states: null, tags: [],
-  },
-  {
-    id: 'ret-nissan-military', name: 'Nissan Military Program', tier: 'retail', card: 'everyday', group: 'auto',
-    summary: '$500 cash back toward the lease or purchase of a qualifying new Nissan, combinable with national and regional incentives; proof of eligibility required.',
-    eligibility: { statuses: ['active', 'retiree', 'guard-reserve', 'veteran-unrated', 'sc-0', 'sc-10-90', 'sc-100'], minRating: null, ptRequired: false, overseas: false, note: 'Eligible groups are not named on the page ("PROOF OF ELIGIBILITY REQUIRED"), so veteran inclusion is reported, not verified.' },
-    credentials: [{ card: 'dd214', unlocks: 'the $500 cash back certificate', note: 'certificate; eligible groups not named on the page' }],
-    value: { type: 'fixed', amount: 500, assumption: 'newCar', cap: null, basis: '$500 once on a qualifying new Nissan; not counted until the eligible groups are confirmed on the page.' },
-    negative: false,
-    howTo: 'Ask the dealer for the military certificate on a qualifying new Nissan and bring proof of eligibility.',
-    bring: ['DD-214 or military ID'],
-    blockouts: null, validFrom: null, validTo: null, refresh: 'quarterly',
-    sourceUrls: [{ url: 'https://www.nissanusa.com/military-discounts.html', title: 'Nissan Military Program' }],
-    verifiedDate: '2026-11-04', confidence: 'reported', provenance: null, states: null, tags: [],
-  },
-  {
-    id: 'ret-hyundai-military', name: 'Hyundai Military Program', tier: 'retail', card: 'everyday', group: 'auto',
-    summary: '$500 bonus toward purchase or lease for active duty, Reservist and National Guard, veteran, and retired U.S. military personnel; no veteran time window on the page.',
-    eligibility: { statuses: ['active', 'retiree', 'guard-reserve', 'veteran-unrated', 'sc-0', 'sc-10-90', 'sc-100'], minRating: null, ptRequired: false, overseas: false, note: 'Proof of status required; not combinable with the First Responders program (search).' },
-    credentials: [{ card: 'dd214', unlocks: 'the $500 bonus', note: 'proof of status at the dealer' }],
-    value: { type: 'fixed', amount: 500, assumption: 'newCar', cap: null, basis: '$500 once, counted when you tick the new-car toggle (hyundaiusa.com special programs, opened 11/4/2026).' },
-    negative: false,
-    howTo: 'Claim the Military Program bonus at the dealer with proof of status when buying or leasing a new Hyundai.',
-    bring: ['DD-214 or military ID'],
-    blockouts: null, validFrom: null, validTo: null, refresh: 'quarterly',
-    sourceUrls: [{ url: 'https://www.hyundaiusa.com/us/en/special-programs', title: 'Hyundai special programs (Military Program $500)' }],
-    verifiedDate: '2026-11-04', confidence: 'verified', provenance: null, states: null, tags: [],
-  },
-  {
-    id: 'ret-gm-military', name: 'GM Military Appreciation', tier: 'retail', card: 'everyday', group: 'auto',
-    summary: 'Military pricing at participating Chevrolet, Buick, GMC, and Cadillac dealers for active, Guard, Reserve, veterans, and retirees; current offers need delivery by 1/4/27.',
-    eligibility: { statuses: ['active', 'retiree', 'guard-reserve', 'veteran-unrated', 'sc-0', 'sc-10-90', 'sc-100'], minRating: null, ptRequired: false, overseas: false, note: 'Army, Navy, Air Force, Marine Corps, Coast Guard; may sponsor a spouse; no post-separation window stated for veterans.' },
-    credentials: [{ card: 'dd214', unlocks: 'GM Military Appreciation pricing', note: 'verification method not stated on the page' }],
-    value: { type: 'varies', amount: null, assumption: 'newCar', cap: null, basis: 'Model-specific pricing, not a flat amount or percentage; no dollar counted.' },
-    negative: false,
-    howTo: 'Register at gmmilitaryappreciation.com for an authorization number and take it to a participating dealer before the delivery deadline.',
-    bring: ['Authorization number', 'DD-214 or military ID'],
-    blockouts: null, validFrom: null, validTo: '2027-01-04', refresh: 'quarterly',
-    sourceUrls: [{ url: 'https://www.gmmilitaryappreciation.com/', title: 'GM Military Appreciation' }],
-    verifiedDate: '2026-11-04', confidence: 'verified', provenance: null, states: null, tags: [],
-  },
-  {
-    id: 'ret-ford-military', name: 'Ford Military Recognition Program', tier: 'retail', card: 'everyday', group: 'auto',
-    summary: 'Bonus cash, typically $500 to $1,000 by campaign, toward a new Ford or Lincoln for active, Guard, Reserve, retirees, honorably discharged veterans, and surviving spouses.',
-    eligibility: { statuses: ['active', 'retiree', 'guard-reserve', 'veteran-unrated', 'sc-0', 'sc-10-90', 'sc-100', 'surviving-spouse'], minRating: null, ptRequired: false, overseas: false, note: 'The current page lists honorably discharged veterans without a window; a 2025 article said within 24 months of separation; check the window at fordrecognizesu.com. DAV members can also use X-Plan Partner Pricing with partner code DAVET. Program HQ 1-888-322-5862.' },
-    credentials: [{ card: 'idme', unlocks: 'the bonus cash reward at Ford Recognizes You', note: 'ID.me' }],
-    value: { type: 'fixed', amount: 500, assumption: 'newCar', cap: null, basis: '$500 counted as the floor of the "typically $500 to $1,000" range; from an AI Overview citing Ford Recognition Programs and fromtheroad.ford.com (11/4); the refresh pass re-opens the page.' },
-    negative: false,
-    howTo: 'Verify through ID.me at fordrecognizesu.com, generate the reward, and present it at the dealer on a new Ford or Lincoln; household members qualify through the member.',
-    bring: ['ID.me account verified as military or veteran', 'Reward certificate from Ford Recognizes You'],
-    blockouts: null, validFrom: null, validTo: null, refresh: 'quarterly',
-    sourceUrls: [{ url: 'https://www.ford.com/support/how-tos/owner-resources/sales-support/military-and-first-responders-appreciation-discount', title: 'Ford military and first responders appreciation discount' }],
-    verifiedDate: '2026-11-04', confidence: 'verified', provenance: 'overview', states: null, tags: [],
-  },
-  {
-    id: 'ret-harley-davidson-military', name: 'Harley-Davidson military and veteran offers', tier: 'retail', card: 'everyday', group: 'auto',
-    summary: '$500 Customer Cash+ on select new models or a $250 parts and accessories credit for U.S. military and veterans with an ID.me H-D Hero code; EagleRider rentals 10% off.',
-    eligibility: { statuses: ['active', 'veteran-unrated', 'sc-0', 'sc-10-90', 'sc-100'], minRating: null, ptRequired: false, overseas: false, note: 'Military Financing Program is active-duty only; Riding Academy $100 off and the offer expiry dates (12/1/2026 and 1/1/2027) come from search.' },
-    credentials: [{ card: 'idme', unlocks: 'the H-D Hero code for $500 Customer Cash+ or the $250 Genuine H-D P&A credit', note: 'ID.me' }, { card: 'dod-id', unlocks: 'discounted H-D Museum admission', note: 'military ID' }],
-    value: { type: 'varies', amount: null, assumption: null, cap: null, basis: 'A motorcycle, not a car, so it sits outside the new-car toggle; $500 Customer Cash+ on select new H-D models or a $250 Genuine H-D P&A credit; EagleRider rentals 10% off for military, veterans, and service members; no dollar counted.' },
-    negative: false,
-    howTo: 'Verify through ID.me on the Harley-Davidson military support page to get the H-D Hero code, then redeem it at a dealer on a select new model or for the P&A credit.',
-    bring: ['ID.me account verified as military or veteran'],
-    blockouts: null, validFrom: null, validTo: null, refresh: 'quarterly',
-    sourceUrls: [{ url: 'https://www.harley-davidson.com/us/en/about-us/sustainability/military-support.html', title: 'Harley-Davidson military programs' }],
-    verifiedDate: '2026-11-04', confidence: 'verified', provenance: null, states: null, tags: [],
-  },
+  // One copy of the brand rebate data: generated from the Car Buying Stack's file (12/2/26). Refresh it there.
+  ...REBATES.filter(r => r.program && r.sourceUrls.length).map(autoRow), // rows with no automaker page to link stay in the Car Buying Stack only
   // ---------- career ----------
   {
     id: 'ret-linkedin-premium', name: 'LinkedIn Premium for veterans', tier: 'retail', card: 'everyday', group: 'career',
