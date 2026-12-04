@@ -197,7 +197,12 @@ export function bestStateLines(rec, s, st) {
   if (hf.freeForDisabled && hf.freeForDisabled.available) out.push({ kind: 'hunting', ok: meets(hf.freeForDisabled.ratingRequired), text: `${rec.name} hunting and fishing licenses: ${hf.summary || 'free for disabled veterans'}`, need: hf.freeForDisabled.ratingRequired });
   else if (hf.summary) out.push({ kind: 'hunting', ok: !!hf.reducedForVeterans, text: `${rec.name} hunting and fishing licenses: ${hf.summary}`, need: null });
   const ve = rec.vehicle || {};
-  if (ve.registrationExemption && ve.registrationExemption.available) out.push({ kind: 'plates', ok: meets(ve.registrationExemption.ratingRequired), text: `${rec.name} DV plates and registration: ${(ve.registrationExemption.detail || ve.summary || '').replace(/—/g, ',')}`, need: ve.registrationExemption.ratingRequired, value: ve.registrationExemption.estAnnualValue || null });
+  if (ve.registrationExemption && ve.registrationExemption.available) {
+    // noCredit (Best State flag): the waiver needs a condition this tool does not ask about (California's DV plate
+    // needs a mobility, limb, or vision condition), so the rating alone is never a yes and carries no dollar value.
+    const x = ve.registrationExemption, cond = !!x.noCredit;
+    out.push({ kind: 'plates', ok: meets(x.ratingRequired) && !cond, text: `${rec.name} DV plates and registration: ${cond ? 'Not counted for you on the rating alone. This waiver also needs a qualifying condition; read the rule here and confirm with the DMV. ' : ''}${(x.detail || ve.summary || '').replace(/—/g, ',')}`, need: x.ratingRequired, conditional: cond, value: cond ? null : (x.estAnnualValue || null) });
+  }
   else if (ve.summary) out.push({ kind: 'plates', ok: false, text: `${rec.name} vehicle: ${ve.summary.replace(/—/g, ',')}`, need: null });
   if (ve.dlFeeWaiver && ve.dlFeeWaiver.available) out.push({ kind: 'license', ok: meets(ve.dlFeeWaiver.ratingRequired), text: `${rec.name} driver’s license fee waived for disabled veterans${ve.dlFeeWaiver.ratingRequired ? ` at ${ve.dlFeeWaiver.ratingRequired}%+` : ''}.`, need: ve.dlFeeWaiver.ratingRequired });
   return out;

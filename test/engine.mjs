@@ -100,6 +100,9 @@ for (const st of Object.keys(STATES)) {
   ok(fl.local.tolls.some(t => t.verdict === 'no') && fl.local.airports.some(a => a.code === 'MCO' && a.verdict === 'yes'), 'FL local layer: tolls no, MCO yes');
   const tx = solve(mk({ state: 'TX' }), CTX); ok(tx.local.tolls.some(t => /NTTA|North Texas Tollway/i.test(t.authority) && t.verdict === 'no'), 'TX local layer: NTTA no');
   ok(tx.stateLines.some(l => l.kind === 'parks'), 'TX Best State parks line read live');
+  // California's DV-plate fee exemption needs a mobility, limb, or vision condition (Best State flags it noCredit): never a yes or a dollar value on a 100% rating alone
+  const caPl = solve(mk({ state: 'CA', ratingRaw: '100', rating: 100, isPT: true }), CTX).stateLines.find(l => l.kind === 'plates');
+  ok(caPl && caPl.ok === false && caPl.value == null && /qualifying condition/.test(caPl.text), 'CA plates line: noCredit honored, condition shown');
 }
 // Search: every program incl. the ones not on the list, with the reason and the closest alternative
 {

@@ -237,7 +237,7 @@ export const PERKS_ACCESS = [
   {
     id: 'acc-space-a-pt', name: 'Space-A military flights (permanent and total)', tier: 'government', card: 'travel', group: 'space-a',
     summary: 'Veterans with a permanent service-connected disability rated total fly Space-A at Category VI within CONUS and to Alaska, Hawaii, and the territories.',
-    eligibility: { statuses: ['sc-100'], minRating: 100, ptRequired: true, overseas: false, note: '10 USC 2641b(c)(4) and DoDI 4515.13 (Change 7, 11 Jan 2024) Table 3 Item 47: "permanent service-connected disability rated as total," Category VI, no priority over active duty. Routes: within CONUS; between CONUS and AK, HI, PR, USVI, Guam, American Samoa; within those; no overseas routes. Dependents fly only with the sponsor. TDIU and temporary 100% are not covered by the statutory wording.' },
+    eligibility: { statuses: ['sc-100'], minRating: 100, ptRequired: true, overseas: false, note: '10 USC 2641b(c)(4) and DoDI 4515.13 (Change 7, 11 Jan 2024) Table 3 Item 47: "permanent service-connected disability rated as total," Category VI, no priority over active duty. Routes: within CONUS; between CONUS and AK, HI, PR, USVI, Guam, American Samoa; within those; no overseas routes. Dependents fly only with the sponsor. Temporary 100% does not qualify. The statute is silent on TDIU.' },
     credentials: [
       { card: 'dod-id', unlocks: 'Category VI Space-A on the CONUS and territory routes', note: 'USID sponsor card with "100% DAV" in the affiliation block (the AMC FAQ says a blue DD Form 2); the VHIC is not mentioned anywhere in the DoDI' },
     ],
@@ -359,8 +359,8 @@ export const PERKS_ACCESS = [
     negative: true,
     howTo: 'If you are retired, serving, or a Gold Star family member, check in with your CAC or USID (no ID needed for Gold Star families). If you are a veteran of any rating, this one is not yours.',
     bring: [], blockouts: null, validFrom: null, validTo: null, refresh: 'quarterly',
-    sourceUrls: [{ url: 'https://www.uso.org/admissions', title: 'USO admissions policy (2026)' }],
-    verifiedDate: '2026-11-04', confidence: 'verified', provenance: null, states: null, tags: [],
+    sourceUrls: [{ url: 'https://www.uso.org/admissions', title: 'USO admissions policy (read 12/4/2026)' }],
+    verifiedDate: '2026-12-04', confidence: 'verified', provenance: null, states: null, tags: [],
   },
   {
     id: 'acc-american-forces-travel', name: 'American Forces Travel (MWR and Priceline)', tier: 'government', card: 'travel', group: 'lodging',
