@@ -68,6 +68,9 @@ for (const st of Object.keys(STATES)) {
   const vhic60 = solve(mk({ ratingRaw: '60', rating: 60, cards: ['dd214', 'vhic-marked'] }), CTX);
   const disney = find(vhic60, 'disney-salute'); ok(disney && disney.status === 'ineligible', `60% VHIC: Disney Salute ineligible (${disney && disney.status})`);
   const comm = find(vhic60, 'commissary'); ok(comm && comm.status === 'unlocked' && comm.dollars > 0, `60% VHIC: commissary unlocked with dollars (${comm && comm.status} ${comm && comm.dollars})`);
+  // Commissary rate follows the ID held: a DoD ID holder pays no card user fee (16.3%), a 10 USC 1065 patron nets 14.9%.
+  const comm100 = find(solve(mk({ ratingRaw: '100', rating: 100, cards: ['dod-id', 'vhic-marked'] }), CTX), 'acc-commissary');
+  ok(Math.abs(comm.dollars - 7200 * 0.149) < 0.01 && Math.abs(comm100.dollars - 7200 * 0.163) < 0.01, `commissary: 14.9% on a VHIC, 16.3% on a DoD ID (${comm.dollars} ${comm100.dollars})`);
   const hk = find(vhic60, 'hale-koa'); ok(hk && hk.status === 'unlocked' && hk.heldCred && hk.heldCred.card === 'vhic-marked', `60% VHIC: Hale Koa unlocked by VHIC (${hk && hk.status})`);
   const uso = find(vhic60, 'uso'); ok(uso && uso.status === 'myth', `60% VHIC: USO is a myth row (${uso && uso.status})`);
   const bags = find(vhic60, 'airline-bags'); ok(bags && bags.status === 'myth', `60% VHIC: airline bags myth (${bags && bags.status})`);
@@ -113,7 +116,7 @@ for (const st of Object.keys(STATES)) {
   ok(long.results.length === hotels.results.length, `filler words drop out: "${'disabled veteran discounts at hotels'}" = "hotels" (${long.results.length} vs ${hotels.results.length})`);
   ok(hotels.results.some(y => /Hilton/.test(y.x.row.name)) && hotels.results.some(y => /Hale Koa/.test(y.x.row.name)), 'search hotels: Hilton and Hale Koa both present');
   const dis = searchRows(v60, 'Disney', CTX, SL);
-  const salute = dis.results.find(y => y.x.row.id === 'tix-disney-salute-2026');
+  const salute = dis.results.find(y => y.x.row.id === 'tix-disney-salute-2027');
   ok(salute && salute.x.status === 'ineligible' && /100% rating would open it/.test(salute.why), `search Disney at 60%: Salute shown as not-for-you with the reason (${salute && salute.why})`);
   ok(salute && salute.alts.some(a => /Disney/.test(a.row.name)), `search Disney at 60%: closest alternative is another Disney row (${salute && salute.alts.map(a => a.row.id).join(',')})`);
   ok(dis.results[0].x.status !== 'ineligible', 'search Disney: what you CAN get sorts first');

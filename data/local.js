@@ -41,11 +41,11 @@ export const LOCAL = {
       },
       {
         id: 'toll-tx-ntta', state: 'TX', authority: 'North Texas Tollway Authority (Dallas)', verdict: 'no',
-        rule: 'Legion of Valor plates only. NTTA\'s page (Sept 2026) says "No funds have been appropriated ... including disabled veterans," so DV, Purple Heart, and Medal of Honor plates pay full tolls on NTTA roads. Re-confirmed 11/4 on ntta.org and TxDOT\'s operator table.',
-        plates: ['Legion of Valor'], enroll: 'Legion of Valor holders register with NTTA; no program for DV plates', excludes: 'DV, Purple Heart, and Medal of Honor plates',
+        rule: 'Legion of Valor recipients only. NTTA says a third-party sponsor pays for "free passage on our toll roads to Legion of Valor recipients," which covers the Medal of Honor, Distinguished Service Cross, Navy Cross, and Air Force Cross. It also says "No funds have been appropriated by the state for a broader veterans\' toll discount program, including disabled veterans," so DV and Purple Heart plates pay full tolls on NTTA roads. Re-confirmed 12/4 on ntta.org and TxDOT\'s operator table.',
+        plates: ['Legion of Valor', 'Medal of Honor'], enroll: 'Legion of Valor recipients register with NTTA; no program for DV plates', excludes: 'DV and Purple Heart plates',
         statute: 'Tex. Transp. Code 372.053',
-        sourceUrls: [{ url: 'https://www.ntta.org/plan-your-trip', title: 'NTTA plan your trip (Sept 2026)' }],
-        verifiedDate: '2026-11-04', confidence: 'verified', provenance: null,
+        sourceUrls: [{ url: 'https://www.ntta.org/plan-your-trip', title: 'NTTA plan your trip (veterans FAQ, read Dec 2026)' }, { url: 'https://www.txdot.gov/discover/toll-roads-managed-lanes/programs/txdot-veterans-discount-program.html', title: 'TxDOT veterans discount program (operator table)' }],
+        verifiedDate: '2026-12-04', confidence: 'verified', provenance: null,
       },
       {
         id: 'toll-tx-private-sh130-lbj-nte', state: 'TX', authority: 'SH 130 (segments 5 and 6), LBJ, NTE, and NTE 35W TEXpress', verdict: 'no',

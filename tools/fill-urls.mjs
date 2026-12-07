@@ -102,8 +102,8 @@ const MAP = {
   'trv-united-wesalute': [U('https://www.wesalute.com/offer/18931-united', 'WeSalute United offer page (no United content on 11/4/2026)')],
   'trv-wesalute-plus': [U('https://www.wesalute.com/wesalute-plus-membership', 'WeSalute+ membership and pricing'), U('https://wesalute.com/plans', 'WeSalute plans (free vs WeSalute+)')],
   // tickets
-  'tix-disney-salute-2026': [U('https://www.shadesofgreen.org/ticket-prices', 'Shades of Green ticket prices (6 Oct 2026)'), U('https://www.shadesofgreen.org/experiences/attractions/ticket-questions', 'Shades of Green ticket questions (15 Sep 2026)')],
-  'tix-disney-wdw-military-room-discount-2026': [U('https://disneyworld.disney.go.com/special-offers/military-hotel-discount-2026/', 'Walt Disney World 2026 military hotel discount')],
+  'tix-disney-salute-2027': [U('https://www.shadesofgreen.org/ticket-prices', 'Shades of Green ticket prices (13 Nov 2026)'), U('https://disneyworld.disney.go.com/special-offers/military-tickets-2027/', 'Walt Disney World 2027 military tickets'), U('https://www.shadesofgreen.org/experiences/attractions/ticket-questions', 'Shades of Green ticket questions (15 Sep 2026)')],
+  'tix-disney-wdw-military-room-discount-2027': [U('https://disneyworld.disney.go.com/special-offers/military-hotel-discount-2027/', 'Walt Disney World 2027 military hotel discount')],
   'tix-disney-military-tickets-shades-of-green': [U('https://www.shadesofgreen.org/ticket-prices', 'Shades of Green ticket prices (non-promotional military tickets)'), U('https://www.shadesofgreen.org/experiences/attractions/attraction-tickets', 'Shades of Green attraction tickets (5 Aug 2026)')],
   'tix-disney-cruise-line-military': [U('https://disneycruise.disney.go.com/special-offers/military-rates/', 'Disney Cruise Line military rates (2026)')],
   'tix-waves-of-honor': [U('https://seaworld.com/orlando/tickets/military-discount/active-duty/', 'SeaWorld Orlando Waves of Honor (active duty)'), U('https://buschgardens.com/tampa/tickets/military-discount/', 'Busch Gardens Tampa military discount')],

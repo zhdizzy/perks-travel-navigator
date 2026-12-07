@@ -37,7 +37,7 @@ export const CONFIDENCE = ['verified', 'reported', 'unverified'];
  * @property {string} group         short sub-group label: lodging | commissary | exchange | mwr | space-a | passes | security | rail | flights | rental | bus | hotel | cruise | ski | theme-park | attraction | golf | camping | getting-there | retail | wireless | services | banking | insurance | tax | moving | auto | career | federal-money | special-status | survivor | myth
  * @property {string} summary       ONE plain sentence (<= 170 chars): what you get. No "free" unless the program says free. Never "savings you are owed".
  * @property {{statuses:string[], minRating:(number|null), ptRequired:boolean, overseas:boolean, note:string}} eligibility
- * @property {{card:string, unlocks:string, note:string}[]} credentials   best card first; [] only when card 'none' applies to everyone
+ * @property {{card:string, unlocks:string, note:string, amount?:number}[]} credentials   best card first; [] only when card 'none' applies to everyone; amount overrides value.amount when this is the ID held (commissary on a DoD ID)
  * @property {{type:string, amount:(number|null), assumption:(string|null), cap:(number|null), basis:string}} value
  *            fixed: amount = dollars per year (e.g. Chase fee waiver 300); percent: amount = 0.10 and assumption names the spend it applies to;
  *            per-night/per-day/per-use: amount = dollars saved per unit, assumption names the unit count; varies/none: amount null.

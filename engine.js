@@ -67,10 +67,14 @@ export function rowDollars(row, s, held) {
   if ((row.tags || []).includes('requires-wesalute') && !held.has('wesalute')) return 0;
   const a = s.assumptions || DEFAULT_ASSUMPTIONS;
   const spend = key => { if (!key) return 0; if (key === 'groceriesMonthly' || key === 'wirelessMonthly') return (a[key] || 0) * 12; if (key === 'newCar') return a.newCar ? 1 : 0; return a[key] || 0; };
+  // A credential can carry its own rate: the commissary nets 16.3% on a DoD ID (no card user fee) and 14.9% for
+  // 10 USC 1065 patrons. The first held credential on the row's list wins, the same pick evalRow makes.
+  const cred = (row.credentials || []).find(c => held.has(c.card));
+  const amount = cred?.amount ?? v.amount;
   let d = 0;
-  if (v.type === 'fixed') d = v.assumption ? v.amount * spend(v.assumption) : v.amount;
-  else if (v.type === 'percent') d = v.amount * spend(v.assumption);
-  else if (v.type === 'per-night' || v.type === 'per-day' || v.type === 'per-use') d = v.amount * spend(v.assumption);
+  if (v.type === 'fixed') d = v.assumption ? amount * spend(v.assumption) : amount;
+  else if (v.type === 'percent') d = amount * spend(v.assumption);
+  else if (v.type === 'per-night' || v.type === 'per-day' || v.type === 'per-use') d = amount * spend(v.assumption);
   if (v.cap != null) d = Math.min(d, v.cap);
   return Number.isFinite(d) && d > 0 ? d : 0;
 }
